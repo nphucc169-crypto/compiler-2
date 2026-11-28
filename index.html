@@ -19,8 +19,8 @@ body{--bg0:#18181b;background:var(--bg0) center/cover no-repeat fixed;display:fl
 .mb:disabled{opacity:.5}
 .menu select,.menu input[type=text]{background:#3c3c3c;color:#ccc;border:1px solid #555;border-radius:4px;padding:3px 5px;font:inherit;max-width:120px}
 .sp{flex:1}
-.work{flex:1;display:flex;flex-direction:column;min-height:0}
-.edit{flex:1;min-height:80px;display:flex;flex-direction:column}
+.work{flex:1;display:flex;flex-direction:row;min-height:0}
+.edit{flex:1.3;min-width:0;display:flex;flex-direction:column}
 .tab{background:rgba(37,37,38,.92);display:flex}
 .tab span{background:rgba(30,30,30,.95);padding:6px 14px;border-top:1px solid #4fc1ff;color:#fff}
 .edwrap{flex:1;min-height:0}
@@ -28,9 +28,9 @@ body{--bg0:#18181b;background:var(--bg0) center/cover no-repeat fixed;display:fl
 .CodeMirror-gutters{background:rgba(30,30,30,var(--ov))!important;border:0}
 .err-line{background:rgba(248,113,113,.25)!important}
 .warn-line{background:rgba(250,204,21,.15)!important}
-#grip{height:5px;cursor:row-resize;background:#333}
+#grip{width:5px;cursor:col-resize;background:#333}
 #grip:hover{background:#4fc1ff}
-.panel{height:240px;display:flex;flex-direction:column;background:rgba(30,30,30,var(--ov));min-height:60px}
+.panel{flex:1;min-width:260px;display:flex;flex-direction:column;background:rgba(30,30,30,var(--ov))}
 .panel.hide{display:none}
 .ptabs{display:flex;align-items:center;background:rgba(37,37,38,.92);border-bottom:1px solid #333}
 .pt{padding:5px 12px;cursor:pointer;font-size:11px;letter-spacing:.08em;color:#999;border-bottom:1px solid transparent}
@@ -77,37 +77,58 @@ body.light .status{background:#2563eb}body.light .status.bad{background:#dc2626}
 body.light .err-line{background:rgba(220,38,38,.15)!important}body.light .warn-line{background:rgba(202,138,4,.15)!important}
 body.light #bgpanel{background:#fff;border-color:#d4d4d8;color:#27272a;box-shadow:0 8px 24px rgba(0,0,0,.12)}
 body.light #bgpanel button{background:#2563eb}
+
+.menu{overflow:visible}.mb{padding:5px 8px}.menu .logo{margin-right:4px}
+.pop{display:none;position:fixed;right:8px;top:34px;z-index:9;background:#252526;border:1px solid #444;border-radius:8px;padding:8px;width:200px;box-shadow:0 8px 24px rgba(0,0,0,.35);font-size:12px}
+.pop.on{display:block}
+#cfg{right:auto;left:150px;width:210px}
+#cfg label{display:flex;justify-content:space-between;align-items:center;gap:6px;margin:4px 0}
+#cfg select,#cfg input{width:110px;background:#3c3c3c;color:#ccc;border:1px solid #555;border-radius:4px;padding:3px 4px;font:inherit}
+#bgpanel{position:fixed;padding:8px;width:190px}
+#bgpanel .sw{gap:4px;margin:0 0 6px}#bgpanel .sw span{width:24px;height:24px;border-radius:4px;border-width:1px}
+.row{display:flex;align-items:center;gap:5px;margin:5px 0}
+.row input[type=color]{width:28px;height:24px;padding:0;border:1px solid #555;background:none;border-radius:4px}
+.row input[type=range]{flex:1;min-width:0}
+.row .inp{flex:1;min-width:0;padding:3px 5px;font-size:12px}
+.mini{background:#0e639c;color:#fff;border:0;border-radius:4px;padding:3px 8px;cursor:pointer;font-size:12px;white-space:nowrap}
+body.light .pop{background:#fff;border-color:#d4d4d8;color:#27272a;box-shadow:0 8px 24px rgba(0,0,0,.12)}
+body.light #cfg select,body.light #cfg input{background:#fff;color:#27272a;border-color:#d4d4d8}
+body.light .mini{background:#2563eb}
+#v-term.on{display:flex;flex-direction:column}
+#stdin{height:72px;flex:none;border-bottom:1px solid #444;background:rgba(127,127,127,.12);font-size:12px}
+.con{flex:1;min-height:0;height:auto}
+@media(max-width:800px){.work{flex-direction:column}#grip{width:auto;height:5px;cursor:row-resize}.panel{flex:none;height:300px;min-width:0}}
 </style>
 </head>
 <body>
 <div class="menu">
-  <span class="logo">⚡ C++ Online</span>
-  <button class="mb build" id="build" title="Ctrl+Shift+B">🔨 Build</button>
-  <button class="mb run" id="run" title="Ctrl+F5">▶ Run</button>
-  <button class="mb dbg" id="dbg" title="F5">🐞 Debug</button>
-  <select id="compiler"><option value="gcc-head">gcc-head</option></select>
-  <select id="std"><option>c++23</option><option>c++20</option><option selected>c++17</option><option>c++14</option><option>c++11</option></select>
-  <select id="opt"><option>-O0</option><option selected>-O2</option><option>-O3</option></select>
-  <input type="text" id="flags" placeholder="cờ thêm: -DDEBUG">
+  <span class="logo">⚡ C++</span>
+  <button class="mb build" id="build" title="Build (Ctrl+Shift+B)">🔨 Build</button>
+  <button class="mb run" id="run" title="Run (Ctrl+F5)">▶ Run</button>
+  <button class="mb dbg" id="dbg" title="Debug (F5)">🐞 Debug</button>
+  <button class="mb" id="cfgbtn" title="Compiler / chuẩn C++ / cờ">⚙</button>
   <span class="sp"></span>
-  <button class="mb" id="open">📂 Open</button>
-  <button class="mb" id="save">💾 Save</button>
-  <button class="mb" id="fm">A-</button><button class="mb" id="fp">A+</button>
-  <button class="mb" id="tp" title="Ctrl+`">▭ Panel</button>
+  <button class="mb" id="open" title="Mở file">📂</button>
+  <button class="mb" id="save" title="Tải file">💾</button>
+  <button class="mb" id="fm" title="Giảm cỡ chữ">A-</button><button class="mb" id="fp" title="Tăng cỡ chữ">A+</button>
+  <button class="mb" id="tp" title="Ẩn/hiện panel (Ctrl+`)">▭</button>
   <button class="mb" id="theme" title="Sáng / Tối">🌙</button>
-  <button class="mb" id="bgbtn">🖼 Background</button>
+  <button class="mb" id="bgbtn" title="Đổi background">🖼</button>
   <input type="file" id="openfile" accept=".cpp,.cc,.cxx,.h,.hpp,.txt" style="display:none">
 </div>
 
-<div id="bgpanel">
-  <b>Đổi background</b>
+<div class="pop" id="cfg">
+  <label>Compiler <select id="compiler"><option value="gcc-head">gcc-head</option></select></label>
+  <label>Chuẩn <select id="std"><option>c++23</option><option>c++20</option><option selected>c++17</option><option>c++14</option><option>c++11</option></select></label>
+  <label>Tối ưu <select id="opt"><option>-O0</option><option selected>-O2</option><option>-O3</option></select></label>
+  <label>Cờ thêm <input type="text" id="flags" placeholder="-DDEBUG -lm"></label>
+</div>
+
+<div class="pop" id="bgpanel">
   <div class="sw" id="sw"></div>
-  <p>Màu: <input type="color" id="bgcolor" value="#1e1e1e"></p>
-  <p>Ảnh: <input type="file" id="bgfile" accept="image/*" style="max-width:100%"></p>
-  <p>URL: <input class="inp" id="bgurl" placeholder="https://..."></p>
-  <p><button id="bgurlgo">Áp dụng URL</button></p>
-  <p>Độ mờ khung: <input type="range" id="ov" min="0" max="100" value="60"></p>
-  <button id="bgreset">Reset</button>
+  <div class="row"><input type="color" id="bgcolor" value="#1e1e1e" title="Chọn màu"><label class="mini">📁 Ảnh<input type="file" id="bgfile" accept="image/*" hidden></label><button class="mini" id="bgreset">Reset</button></div>
+  <div class="row"><input class="inp" id="bgurl" placeholder="URL ảnh..."><button class="mini" id="bgurlgo">OK</button></div>
+  <div class="row"><span title="Độ mờ khung code">◐</span><input type="range" id="ov" min="0" max="100" value="60"></div>
 </div>
 
 <div class="work">
@@ -136,7 +157,7 @@ int main() {
           </div>
     <div class="pv on" id="v-probs"><div id="probs"></div></div>
     <div class="pv" id="v-build"><pre id="bout"></pre></div>
-    <div class="pv" id="v-term"><div class="con" id="con"><span id="ctext">Bấm ▶ Run. Khi chương trình cần nhập (cin), ô nhập sẽ hiện ngay tại đây.</span><input id="cinp" autocomplete="off" spellcheck="false" style="display:none"></div></div>
+    <div class="pv" id="v-term"><textarea id="stdin" placeholder="Input cho chương trình (mỗi dòng = 1 lần nhập). Điền sẵn rồi bấm Run để ra kết quả ngay."></textarea><div class="con" id="con"><span id="ctext">Bấm ▶ Run. Khi chương trình cần nhập (cin), ô nhập sẽ hiện ngay tại đây.</span><input id="cinp" autocomplete="off" spellcheck="false" style="display:none"></div></div>
       </div>
 </div>
 <div class="status" id="status"><span id="st-msg">Sẵn sàng</span><span class="sp"></span><span id="st-pos">Ln 1, Col 1</span><span id="st-cfg"></span><span>C++</span></div>
@@ -170,7 +191,9 @@ $("tp").onclick=()=>$("panel").classList.toggle("hide");
 document.addEventListener("keydown",e=>{if(e.ctrlKey&&e.key==="`"){e.preventDefault();$("tp").click()}});
 let drag=false;$("grip").onmousedown=()=>drag=true;
 document.onmouseup=()=>{drag=false};
-document.onmousemove=e=>{if(!drag)return;const h=window.innerHeight-e.clientY-22;$("panel").style.height=Math.max(60,Math.min(h,window.innerHeight-200))+"px";ed.refresh()};
+document.onmousemove=e=>{if(!drag)return;const P=$("panel");P.style.flex="none";
+ if(matchMedia("(max-width:800px)").matches)P.style.height=Math.max(80,Math.min(window.innerHeight-e.clientY-22,window.innerHeight-200))+"px";
+ else P.style.width=Math.max(260,Math.min(window.innerWidth-e.clientX,window.innerWidth-300))+"px";ed.refresh()};
 
 /* Wandbox compilers */
 fetch(API+"list.json").then(r=>r.json()).then(l=>{
@@ -213,7 +236,7 @@ async function wb(mode,inputs,eof){
  else o.push($("opt").value,"-Wall","-Wextra");
  const x=$("flags").value.trim();if(x)o.push(...x.split(/\s+/));
  $("st-cfg").textContent=`${$("compiler").value} · ${$("std").value}${mode==="debug"?" · sanitizers":""}`;
- const code=mode==="build"?ed.getValue():PRE(eof)+ed.getValue();
+ const src=ed.getValue();const code=mode==="build"||!/\b(cin|getline)\b/.test(src)||/\b(scanf|fscanf|getchar|fgets|gets|getc|fread)\b/.test(src)?src:PRE(eof)+src;
  const r=await fetch(API+"compile.json",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({compiler:$("compiler").value,code,stdin:inputs.map(l=>l+"\n").join(""),"compiler-option-raw":o.join("\n"),save:false})});
  return {d:await r.json(),o};
 }
@@ -225,7 +248,7 @@ function report(mode,d,o,ms){
  return {ne,nw,failed};
 }
 async function go(mode){
- if(mode!=="build"){S={mode,inputs:[],pos:[],eof:false,eofPos:0};tab("term");return step()}
+ if(mode!=="build"){const v=$("stdin").value.replace(/\n+$/,"");S={mode,inputs:v?v.split("\n"):[],pos:[],eof:false,eofPos:0};tab("term");return step()}
  const st=$("status");busy(true);st.className="status work";$("st-msg").textContent="Đang build...";
  const t0=performance.now();let msg="";
  try{
@@ -246,7 +269,7 @@ async function step(){
   else{
    const raw=d.program_output||"";const i=raw.indexOf(SENT);const blocked=i>=0;
    const out=blocked?raw.slice(0,i):raw;if(blocked)S.pos[S.inputs.length]=out.length;
-   const ech=S.inputs.map((t,j)=>({p:S.pos[j],t}));if(S.eof)ech.push({p:S.eofPos,t:"^D"});
+   const ech=S.inputs.map((t,j)=>({p:S.pos[j],t})).filter(e=>e.p!==undefined);if(S.eof)ech.push({p:S.eofPos,t:"^D"});
    let txt="",last=0;for(const e of ech){txt+=out.slice(last,e.p)+e.t+"\n";last=e.p}txt+=out.slice(last);
    if(!blocked&&d.program_error)txt+="\n[stderr]\n"+d.program_error;
    $("ctext").textContent=txt;
@@ -275,7 +298,10 @@ $("sw").innerHTML=pre.map(p=>`<span style="background:${p}" data-bg="${p}"></spa
 const setBg=(v,s=true)=>{document.body.style.background=v+" center/cover no-repeat fixed";if(s)store.set("bg",v)};
 const setOv=v=>{document.documentElement.style.setProperty("--ov",v/100);$("ov").value=v;store.set("ov",v)};
 const b=store.get("bg");if(b)setBg(b,false);const o=store.get("ov");if(o!==null)setOv(o);
-$("bgbtn").onclick=()=>$("bgpanel").classList.toggle("on");
+const pops=()=>[$("bgpanel"),$("cfg")];
+$("bgbtn").onclick=e=>{e.stopPropagation();const o=$("bgpanel").classList.contains("on");pops().forEach(x=>x.classList.remove("on"));if(!o)$("bgpanel").classList.add("on")};
+$("cfgbtn").onclick=e=>{e.stopPropagation();const o=$("cfg").classList.contains("on");pops().forEach(x=>x.classList.remove("on"));if(!o)$("cfg").classList.add("on")};
+document.addEventListener("click",e=>{if(!e.target.closest(".pop"))pops().forEach(x=>x.classList.remove("on"))});
 $("sw").onclick=e=>{if(e.target.dataset.bg)setBg(e.target.dataset.bg)};
 $("bgcolor").oninput=e=>setBg(e.target.value);
 $("bgurlgo").onclick=()=>{const u=$("bgurl").value.trim();if(u)setBg(`url("${u}")`)};
